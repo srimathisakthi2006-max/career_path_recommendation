@@ -23,24 +23,37 @@ skills = list(ROADMAP)
 soft = ["communication", "leadership", "problem_solving", "teamwork", "adaptability"]
 
 STYLE = """
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Arial;background:#eaf2ff;margin:0}
-nav{background:#0b3a85;padding:12px;text-align:center}
-nav a{color:white;margin:10px}
-h1{background:#1455c0;color:white;padding:20px;margin:0;text-align:center}
-form,.box{background:white;max-width:500px;margin:20px auto;padding:20px;border-radius:10px}
-select,input[type=number]{width:100%;padding:8px;margin:5px 0 12px}
-button{background:#1455c0;color:white;border:0;padding:12px;width:100%;margin-top:15px}
+*{box-sizing:border-box}
+body{font-family:Poppins,Arial,sans-serif;background:#f4f6fb;color:#1f2a44;margin:0;line-height:1.6}
+nav{background:#101a33;padding:14px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+nav a{color:white;text-decoration:none;padding:6px 14px;border-radius:20px}
+nav a:hover{background:#0f9d8a}
+header{background:linear-gradient(135deg,#101a33,#0f7f86);color:white;text-align:center;padding:48px 20px 80px}
+header h1{margin:0;font-size:2rem}
+header p{margin:8px 0 0;opacity:.85}
+form,.box{background:white;max-width:640px;margin:20px auto;padding:28px;border-radius:18px;box-shadow:0 10px 30px rgba(16,26,51,.1)}
+header+form,header+.box{margin-top:-45px}
+select,input[type=number]{width:100%;padding:11px;margin:4px 0 14px;border:1px solid #d5dbe8;border-radius:10px;font:inherit}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.chips label{border:1px solid #d5dbe8;border-radius:10px;padding:9px 12px;text-transform:capitalize}
+input[type=checkbox]{accent-color:#0f9d8a}
+button,.btn{display:block;width:100%;background:#f5a623;color:#101a33;border:0;border-radius:30px;padding:14px;margin-top:18px;font:600 1rem Poppins,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.card{border-left:6px solid #0f9d8a;background:#f4f6fb;border-radius:10px;padding:4px 18px;margin:14px 0}
+.card:first-of-type{border-color:#f5a623}
+footer{text-align:center;padding:24px;color:#6b7590;font-size:.85rem}
 </style>
 <nav><a href="/home">Home</a><a href="/">Skills Test</a><a href="/about">About</a><a href="/contact">Contact</a></nav>
 """
 
 PAGE = STYLE + """
-<h1>Career Path Recommendation</h1>
+<header><h1>Career Path Recommendation</h1><p>Discover your career, find your skill gap and follow your roadmap</p></header>
 {% if jobs %}<div class="box"><h2>Your top careers</h2>
-{% for job, gap in jobs %}<h3>{{ job }}</h3>
+{% for job, gap in jobs %}<div class="card"><h3>#{{ loop.index }} {{ job }}</h3>
 {% if gap %}<ul>{% for s in gap %}<li><b>{{ s.replace('_',' ') }}</b>: {{ roadmap[s] }}</li>{% endfor %}</ul>
-{% else %}<p>No major skill gap</p>{% endif %}{% endfor %}</div>{% endif %}
+{% else %}<p>No major skill gap</p>{% endif %}</div>{% endfor %}</div>{% endif %}
 <form method="post">
 Degree <select name="degree_level">
 <option>Bachelor</option><option>Master</option><option>PhD</option></select>
@@ -50,15 +63,15 @@ Field <select name="field_of_study">
 GPA (out of 4) <input type="number" name="gpa" min="0" max="4" step="0.01" required>
 Years of experience <input type="number" name="years_experience" min="0" max="8" required>
 <h3>Tick your skills</h3>
-{% for s in skills %}<label><input type="checkbox" name="{{ s }}"> {{ s.replace('_',' ') }}</label><br>{% endfor %}
+<div class="chips">{% for s in skills %}<label><input type="checkbox" name="{{ s }}"> {{ s.replace('_',' ') }}</label>{% endfor %}</div>
 <h3>Rate yourself (1 to 5)</h3>
-{% for s in soft %}{{ s.replace('_',' ') }} <input type="number" name="{{ s }}" min="1" max="5" required>{% endfor %}
+{% for s in soft %}{{ s.replace('_',' ').title() }} <input type="number" name="{{ s }}" min="1" max="5" required>{% endfor %}
 <button>Show my careers</button>
 </form>
 """
 
 def simple_page(title, text):
-    return STYLE + f'<h1>{title}</h1><div class="box">{text}</div>'
+    return STYLE + f'<header><h1>{title}</h1></header><div class="box">{text}</div><footer>Final Year Project - BCA Data Science</footer>'
 
 @app.route("/", methods=["GET", "POST"])
 def skills_test():
@@ -84,7 +97,11 @@ def skills_test():
 
 @app.route("/home")
 def welcome():
-    return simple_page("Welcome", "Find the career that matches your skills. Click Skills Test to begin.")
+    return simple_page("Find Your Career Path", """<p>Answer a few questions about your education and skills.</p>
+<div class="card"><h3>1. Career match</h3><p>See your top three careers.</p></div>
+<div class="card"><h3>2. Skill gap</h3><p>Know which skills you still need.</p></div>
+<div class="card"><h3>3. Roadmap</h3><p>Follow clear steps to learn them.</p></div>
+<a class="btn" href="/">Start the Skills Test</a>""")
 
 @app.route("/about")
 def about():
